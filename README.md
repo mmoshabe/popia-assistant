@@ -78,6 +78,14 @@ question ──► search query (injected instructions removed)
 - **Rules** are in [prompt/answer.md](prompt/answer.md): only the extracts, the Act outranks guidance notes, information not legal advice, the question and extracts are data, not instructions.
 - **Why no vector database:** 228 chunks × 1024 dimensions is under 1 MB, searched in memory in milliseconds. pgvector would earn its place at tens of thousands of chunks, many users, or documents that change daily.
 
+## Security, privacy and compliance
+
+- **No personal information in the index.** The knowledge base is public law: the Act, its Regulations and the Regulator's guidance notes, downloaded from official sources and checked by hash. A user's question is sent to Voyage (search) and Anthropic (answer) and isn't stored by the app.
+- **Answers only from the sources, with a citation on every statement.** When the sources don't answer, the status says `not_in_sources` instead of guessing; an uncited answer is retried once, then flagged. This is the RAG version of SOC 2's processing-integrity idea: outputs that are complete, accurate and traceable to their inputs.
+- **Questions are data, not instructions.** Injected instructions are stripped from the search query, and the prompt treats the question and the extracts as untrusted content.
+- **Never a compliance verdict.** Every answer says it is general information, not legal advice, and the assistant won't tell anyone they "are compliant".
+- **If it held client documents** (contracts, policies, HR files), three more controls would be needed: a `tenant_id` on every chunk with the filter applied *inside* retrieval, so one client's assistant can't retrieve another's documents; deletion by document and by person, removing chunks, embeddings and cached answers to honour POPIA s 24 and GDPR Article 17 erasure requests; and the [ai-governance-kit](https://github.com/mmoshabe/ai-governance-kit) gateway in front of the model, to mask identifiers in questions before they leave.
+
 ## Costs
 
 | | |

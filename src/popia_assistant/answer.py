@@ -8,6 +8,7 @@ from a first line ("STATUS: answered") that this code parses.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -15,8 +16,13 @@ from pathlib import Path
 from .retrieve import Hit
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL = "claude-haiku-5-5"
-PRICE = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0)}  # $ per million tokens in / out
+MODEL = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")  # e.g. "anthropic/claude-haiku-5-5" through 9router
+PRICE = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}  # $ per million tokens in / out
+
+
+def price(model: str) -> tuple[float, float]:
+    """Strip a router prefix; an unknown model is priced like Opus so costs are never under-reported."""
+    return PRICE.get(model.split("/")[-1], PRICE["claude-opus-5-5"])
 STATUSES = ("answered", "partly_answered", "not_in_sources", "out_of_scope")
 DISCLAIMER = ("General information from POPIA, its Regulations and the Information Regulator's guidance notes, "
               "not legal advice. For a decision about your own situation, check with the Information Regulator or a lawyer.")
@@ -74,7 +80,7 @@ class Answer:
 
     @property
     def cost(self) -> float:
-        p_in, p_out = PRICE.get(self.model, (0, 0))
+        p_in, p_out = price(self.model)
         return (self.input_tokens * p_in + self.output_tokens * p_out) / 1e6
 
     def render(self) -> str:

@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from popia_assistant.answer import MODEL, PRICE  # noqa: E402
+from popia_assistant.answer import MODEL, price  # noqa: E402
 
 ANSWERABLE = {"act", "regs", "guidance", "multi", "adversarial"}
 
@@ -79,7 +79,7 @@ def summarise(scores: list[dict], runs: list[dict], k: int) -> dict:
         tin = sum(r.get("input_tokens", 0) for r in runs)
         tout = sum(r.get("output_tokens", 0) for r in runs)
         model = runs[0].get("model", MODEL)
-        p_in, p_out = PRICE.get(model, (0, 0))
+        p_in, p_out = price(model)
         m["model"] = model
         m["claude_cost_usd_total"] = round((tin * p_in + tout * p_out) / 1e6, 5)
         m["claude_cost_usd_per_question"] = round((tin * p_in + tout * p_out) / 1e6 / max(1, len(runs)), 5)
